@@ -8,7 +8,7 @@ import {TickMath} from "@uniswap/v3-core/contracts/libraries/TickMath.sol";
 import {FullMath} from "@uniswap/v3-core/contracts/libraries/FullMath.sol";
 import {console} from "forge-std/console.sol";
 
-/// @notice The numbers in docs/parameters.md. Run with -vv to print them.
+/// @notice The numbers of the pool in test/fixtures/505, see docs/deployments/. Run with -vv to print them.
 /// The pool has the liquidity of block 20,616,484, or a part of it.
 contract ScenariosTest is LendingBase {
     using MarketParamsLib for MarketParams;

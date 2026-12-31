@@ -1,0 +1,56 @@
+Islet
+License of this repository: GPL-2.0-or-later (see LICENSE), except the parts named below.
+
+This project is not affiliated with, or endorsed by, any project named here.
+Each library in lib/ is a git submodule, is not changed, and keeps its own licence file.
+
+Deployed code
+
+  Morpho Blue            lib/morpho-blue             GPL-2.0-or-later (src/Morpho.sol)
+                                                     MIT (interfaces and libraries)
+                         Files: LICENSE, LICENSE-MIT
+                         https://github.com/morpho-org/morpho-blue
+
+  AdaptiveCurveIrm       lib/morpho-blue-irm         MIT
+                         Copyright (c) 2023 Morpho Association. File: LICENSE
+                         It imports interfaces and libraries of an older morpho-blue
+                         (lib/morpho-blue-irm/lib/morpho-blue), GPL-2.0-or-later.
+                         https://github.com/morpho-org/morpho-blue-irm
+
+  UniswapV3Oracle        lib/euler-price-oracle      GPL-2.0-or-later
+                         (c) 2024 Euler Labs Ltd. File: LICENSE
+                         https://github.com/euler-xyz/euler-price-oracle
+
+  Uniswap V3 libraries   lib/euler-price-oracle/lib/v3-core, v3-periphery
+                         Used: periphery OracleLibrary and core FullMath, TickMath and
+                         interfaces. GPL-2.0-or-later or MIT, as each file says.
+                         The core contracts are under the Business Source License 1.1,
+                         which changed to GPL-2.0-or-later by 2023-04-01 at the latest.
+
+  Bundler3 (optional)    lib/bundler3                GPL-2.0-or-later
+  GeneralAdapter1        It also uses OpenZeppelin (MIT), Permit2 (MIT), an older
+                         morpho-blue (GPL-2.0-or-later parts) and the solmate ERC20
+                         type (AGPL-3.0-only).
+                         https://github.com/morpho-org/bundler3
+
+  OpenZeppelin Contracts lib/euler-price-oracle/lib/openzeppelin-contracts    MIT
+                         Used by src/Liquidator.sol.
+
+  src/Liquidator.sol
+                         Based on LiquidationSnippets of Morpho.
+
+Tests and tools
+
+  forge-std              lib/forge-std               MIT or Apache-2.0
+  CreateX                test/fixtures/createx.runtime.hex   AGPL-3.0-only
+                         Existing contract on the chain. This bytecode is only for tests.
+                         https://github.com/pcaversaccio/createx
+
+  Safe 1.5.0             test/fixtures/safe-1.5.0-*.runtime.hex   LGPL-3.0-only
+                         Existing contracts on the chain. This bytecode is only for tests.
+                         https://github.com/safe-global/safe-smart-account
+
+  test/fixtures/, script/lib/audited/
+                         Compiled bytecode of the contracts above and of the DEX on
+                         chain 505, a fork of Uniswap V3. Used to compare and
+                         test. It keeps the licence of its source.

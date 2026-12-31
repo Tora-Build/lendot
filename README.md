@@ -1,3 +1,150 @@
 # Islet
 
-Work is on the `develop` branch.
+Isolated lending markets for any EVM chain that has a Uniswap V3 type pool. It joins audited contracts that are not changed:
+
+- **Morpho Blue** holds the money and the rules.
+- **AdaptiveCurveIrm** sets the interest rate.
+- **Euler's UniswapV3Oracle** reads a time-weighted average price (TWAP) from the pool.
+
+It is for a chain that has a DEX, but no lending market and no price feed yet. One configuration file describes the chain and a pair of tokens. The scripts then launch two markets: lend the quote token against the base token, and the other direction.
+
+> [!WARNING]
+> Audited parts do not make an audited system. The combination, the new contracts and the parameters have **no external audit**. Read the [risks](docs/risks.md) first.
+
+This project is independent. It is not affiliated with or endorsed by Morpho, Euler, Uniswap or Safe.
+
+## Deployments
+
+| Chain | Id | Pair | Status | Numbers and risks |
+| --- | --- | --- | --- | --- |
+| DotOne Smart Chain | 505 | WDOTO / USDT | Planned, not deployed | [docs/deployments/dotone.md](docs/deployments/dotone.md) |
+
+Anyone can use this code on another chain: [docs/new-chain.md](docs/new-chain.md).
+
+## Risks first
+
+1. **The price comes from one DEX pool.** Someone with enough money can hold a false price and take money from lenders. **Safe borrowers are hit too:** they can lose all collateral, also with a small loan.
+2. **The owners of the pool liquidity have power over the markets.** If they remove it, the price is easy to move and liquidators cannot sell.
+3. **A sudden fall larger than about `1 - LLTV` leaves bad debt**, and lenders pay for it.
+4. **There is no pause and no supply cap.** Nobody can stop a market.
+5. **A token issuer** who can pause the token or block accounts can lock the money in Morpho.
+
+If your chain has a good price feed for the pair, use that instead of a pool price.
+
+## How it works
+
+```mermaid
+flowchart LR
+  L[Lenders] -->|supply| M[Morpho Blue]
+  M -->|loan + interest| L
+  B[Borrowers] -->|collateral, repay| M
+  M -->|loan| B
+  M -->|part of the interest| F[Owner multisig]
+  M -->|asks the price| A[MorphoTwapOracle]
+  A --> E[UniswapV3Oracle]
+  E -->|average price| P[(Uniswap V3 type pool)]
+  M -->|asks the rate| I[AdaptiveCurveIrm]
+  Q[Liquidator] -->|repays unsafe loans| M
+  Q -->|sells collateral| P
+```
+
+- Each market is isolated. A loss in one does not touch the lenders of the other.
+- The LLTV (maximum loan to value), oracle and interest model of a market can never change.
+- The owner can set only the fee, from 0% to 25% of the interest, and its recipient, and allow more values for new markets. The owner cannot move user funds.
+
+**Example.** Lenders supply 100,000 and 90,000 is borrowed. At this use of 90% the rate starts at 4% a year. Borrowers pay 3,600 in one year. With a fee of 10%, the owner gets 360 and lenders get 3,240. This leaves out compound interest. The rate moves up when more than 90% is borrowed, and down when less is borrowed.
+
+## What is audited and what is new
+
+| Contract | Source and version | Reviews by others | Our proof |
+| --- | --- | --- | --- |
+| Morpho Blue | [morpho-org/morpho-blue](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90) `0190874` | [OpenZeppelin, Cantina and others](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90/audits), [formal verification](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90/certora) | Same bytecode as on Ethereum |
+| AdaptiveCurveIrm | [morpho-org/morpho-blue-irm](https://github.com/morpho-org/morpho-blue-irm/tree/v1.0.0) `v1.0.0` | [OpenZeppelin, Cantina](https://github.com/morpho-org/morpho-blue-irm/tree/v1.0.0/audits), under its older name SpeedJumpIrm | Same bytecode as on Ethereum |
+| UniswapV3Oracle | [euler-xyz/euler-price-oracle](https://github.com/euler-xyz/euler-price-oracle/tree/63f20a44d2b2c15d186101850ed62d5a6215e4a9) `63f20a4` | [OpenZeppelin, ChainSecurity, Omniscia, Spearbit (draft) and others](https://github.com/euler-xyz/euler-price-oracle/tree/63f20a44d2b2c15d186101850ed62d5a6215e4a9/audits) | Same bytecode as the build in Euler's repository |
+| Bundler3 + GeneralAdapter1 (optional) | [morpho-org/bundler3](https://github.com/morpho-org/bundler3/tree/b4014349e3527f44ceaab697b26e29f2b11457f3) `b401434` | [Spearbit, OpenZeppelin](https://github.com/morpho-org/bundler3/tree/b4014349e3527f44ceaab697b26e29f2b11457f3/audits) | Same bytecode as on Ethereum and Base |
+| Safe, the multisig (already on the chain) | [safe-global/safe-smart-account](https://github.com/safe-global/safe-smart-account) | [Audits in the Safe repository](https://github.com/safe-global/safe-smart-account/tree/main/docs) | The scripts compare its code with the hash in the configuration |
+| **MorphoTwapOracle** | [src/MorphoTwapOracle.sol](src/MorphoTwapOracle.sol) | **None. New code**, about 15 lines of logic | Tests only |
+| **Liquidator** | [src/Liquidator.sol](src/Liquidator.sol), based on Morpho's `LiquidationSnippets` | **None. New code.** Holds no user funds | Tests only |
+
+**Why the price adapter is needed.** Morpho asks its oracle one question, `price()`. Euler's oracle answers another one, `getQuote()`. The adapter only passes the question on. We looked for an audited contract that does this and found none. The nearest public one reads a fixed average of one minute, has no audit in its repository, and is much easier to manipulate.
+
+An audit covers one version of the code and gives no guarantee. We did not check that each report covers exactly the version used here. Auditors and Euler warn that this oracle is only as good as the pool behind it.
+
+### Bytecode proof
+
+"Same bytecode" means: the runtime code is equal byte for byte, except the metadata at the end (a hash of comments and file paths) and the immutable values, which the tests check one by one. Check it yourself, offline, after `forge build`:
+
+```sh
+python3 script/compare-bytecode.py out/Morpho.sol/Morpho.json test/fixtures/morpho-ethereum.runtime.hex
+python3 script/compare-bytecode.py out/AdaptiveCurveIrm.sol/AdaptiveCurveIrm.json test/fixtures/adaptive-curve-irm-ethereum.runtime.hex
+forge test --match-path 'test/unit/{AuditedCode.t.sol,build/*}'
+```
+
+To check that the fixtures are really the code on Ethereum, compare them with any Ethereum RPC:
+
+```sh
+[ "$(cast code 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb --rpc-url "$ETH_RPC_URL")" = "$(cat test/fixtures/morpho-ethereum.runtime.hex)" ] && echo same
+[ "$(cast code 0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC --rpc-url "$ETH_RPC_URL")" = "$(cat test/fixtures/adaptive-curve-irm-ethereum.runtime.hex)" ] && echo same
+```
+
+## Quick start
+
+You need [Foundry](https://getfoundry.sh) 1.9.0, git and Python 3. In a clone of this repository:
+
+```sh
+git submodule update --init --depth 1
+git -C lib/bundler3 submodule update --init --depth 1 lib/morpho-blue lib/openzeppelin-contracts lib/permit2
+git -C lib/bundler3/lib/permit2 submodule update --init --depth 1 lib/solmate
+git -C lib/euler-price-oracle submodule update --init --depth 1 lib/openzeppelin-contracts lib/solady lib/v3-core lib/v3-periphery
+git -C lib/morpho-blue-irm submodule update --init --depth 1 lib/morpho-blue
+forge build
+forge test
+```
+
+The five `git` commands get only what the build needs. `git submodule update --init --recursive` also works, but downloads much more.
+
+To get a local chain with both markets, for an app or a bot:
+
+```sh
+SERVE=true script/rehearse.sh
+```
+
+It forks the chain, runs the full launch and keeps the chain on `http://127.0.0.1:8605`. The addresses are in `deployments/local.json`. `PORT`, `CHAIN_ID` and `RPC_URL` change the defaults.
+
+## Tests
+
+| Command | What | Network |
+| --- | --- | --- |
+| `forge test --no-match-path 'test/fork/*'` | Unit, fuzz, invariant, attack and crash tests, on real DEX bytecode | No |
+| `forge test --match-path test/unit/Scenarios.t.sol -vv` | Prints attack cost, crash loss and liquidation depth of a real pool | No |
+| `FORK_RPC_URL=https://rpc.dotone.online forge test --match-path 'test/fork/*' -j 1` | Launch scripts and a full loan on a fork of chain 505 | Yes |
+| `script/rehearse.sh` | All launch steps on a local fork | Yes |
+
+Without `FORK_RPC_URL` the fork tests are skipped. They use one fixed block. If the RPC does not have it any more, set `FORK_BLOCK` to a recent one. CI runs the offline tests on each pull request. The fork tests run only by hand.
+
+## Launch steps
+
+The numbers are the step numbers of [docs/deploy.md](docs/deploy.md), which has the exact commands and checks.
+
+- Before: write the configuration, create the multisig, and rehearse.
+- Step 1, `PreparePool`: raise the price history of the pool.
+- Step 2: add a full-range position to the pool, then wait one window.
+- Step 3, `Deploy`: Morpho, interest model, oracle and two price adapters.
+- Step 4, `Configure`: create both markets, set the fee.
+- Step 5, `Handover`: give Morpho to the multisig. The deployer cannot undo this.
+- Step 6, `HealthCheck`: read-only check of everything.
+- Step 7, `DeployLiquidator`, then start a liquidation bot.
+
+## Documents
+
+- [Architecture](docs/architecture.md): contracts, powers, price path, deployment record
+- [Parameters](docs/parameters.md): how to choose each value
+- [Risks](docs/risks.md)
+- [Add a chain](docs/new-chain.md)
+- [Deployment](docs/deploy.md)
+- [Operations](docs/operations.md): fee, bot, and what to do in a problem
+- [Security](SECURITY.md)
+
+## License
+
+GPL-2.0-or-later, see [LICENSE](LICENSE). Libraries keep their own licences, see [NOTICE](NOTICE).
