@@ -5,7 +5,8 @@
 # USE_ENV=true rehearses the real settings: DEPLOYER, OWNER_MULTISIG, OWNER_SIGNERS, FEE_RECIPIENT and
 # LIQUIDATOR_RECIPIENT come from the environment. The multisig must be on the chain and must have sent a transaction.
 # Without USE_ENV, test addresses are used and the script makes its own Safe.
-# SERVE=true keeps the local chain running after the rehearsal, for example for a web app.
+# SERVE=true keeps the local chain running after the rehearsal, for example for a web app. Its addresses are in
+# deployments/local.json. Without SERVE the record has another name, so it cannot replace the one of a running chain.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,6 +36,11 @@ PORT=${PORT:-8605}
 LOCAL=http://127.0.0.1:$PORT
 WORK=$(mktemp -d)
 RECORD=deployments/local.json
+[ "${SERVE:-}" = true ] || RECORD=deployments/local-$PORT.json
+if [ -e "$RECORD" ]; then
+  echo "$RECORD exists. Another rehearsal uses it. If none is running, delete the file."; exit 1
+fi
+export LOCAL_RECORD=$RECORD
 ANVIL=
 cleanup() {
   [ -z "$ANVIL" ] || kill "$ANVIL" 2>/dev/null || true

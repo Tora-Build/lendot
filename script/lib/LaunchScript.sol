@@ -528,10 +528,12 @@ abstract contract LaunchScript is Script {
 
     /* RECORD */
 
-    /// @dev A local anvil fork has the same chain id. It gets its own file.
+    /// @dev A local anvil fork has the same chain id. It gets its own file. LOCAL_RECORD can name another one.
     function _recordPath() internal returns (string memory) {
         try vm.rpc("web3_clientVersion", "[]") returns (bytes memory version) {
-            if (vm.contains(vm.toLowercase(string(version)), "anvil")) return "deployments/local.json";
+            if (vm.contains(vm.toLowercase(string(version)), "anvil")) {
+                return vm.envOr("LOCAL_RECORD", string("deployments/local.json"));
+            }
         } catch {}
         return string.concat("deployments/", vm.toString(block.chainid), ".json");
     }
