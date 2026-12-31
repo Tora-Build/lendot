@@ -7,6 +7,8 @@
 # Without USE_ENV, test addresses are used and the script makes its own Safe.
 # SERVE=true keeps the local chain running after the rehearsal, for example for a web app. Its addresses are in
 # deployments/local.json. Without SERVE the record has another name, so it cannot replace the one of a running chain.
+# P2P=true also deploys Midnight, for fixed-rate loans between two people. It needs the Osaka rules, so the local chain
+# uses them. The real chain can still have older rules. Then the P2P contracts cannot work there yet.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -50,7 +52,7 @@ trap cleanup EXIT INT TERM
 
 if curl -s -o /dev/null "$LOCAL"; then echo "Port $PORT is in use. Set PORT."; ANVIL=; exit 1; fi
 anvil --fork-url "$RPC_URL" ${FORK_BLOCK:+--fork-block-number "$FORK_BLOCK"} --port "$PORT" \
-  --hardfork prague --gas-limit 70000000 --auto-impersonate --silent &
+  --hardfork "$([ "${P2P:-}" = true ] && echo osaka || echo prague)" --gas-limit 70000000 --auto-impersonate --silent &
 ANVIL=$!
 for _ in $(seq 60); do cast chain-id --rpc-url "$LOCAL" >/dev/null 2>&1 && break; sleep 0.5; done
 [ "$(cast chain-id --rpc-url "$LOCAL")" = "$CHAIN_ID" ] || { echo "The fork is not chain $CHAIN_ID"; exit 1; }
@@ -225,6 +227,12 @@ run DeployLiquidator.s.sol
 [ "$(cast code "$(json "$RECORD" liquidator)" --rpc-url "$LOCAL")" != 0x ] || { echo "FAILED: no liquidator in the record"; exit 1; }
 [ "$(cast call "$(json "$RECORD" morpho)" "owner()(address)" --rpc-url "$LOCAL")" = "$OWNER_MULTISIG" ] ||
   { echo "FAILED: wrong owner"; exit 1; }
+if [ "${P2P:-}" = true ]; then
+  run DeployP2p.s.sol
+  run DeployP2p.s.sol
+  [ "$(cast call "$(json "$RECORD" p2p.midnight)" "configurator()(address)" --rpc-url "$LOCAL")" = "$OWNER_MULTISIG" ] ||
+    { echo "FAILED: Midnight has the wrong owner"; exit 1; }
+fi
 python3 - "$FOUNDRY_BROADCAST" <<'PY'
 import glob, json, sys
 # Each run is also stored as run-latest.json, so count each transaction once.

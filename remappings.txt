@@ -6,3 +6,4 @@ euler-price-oracle/=lib/euler-price-oracle/src/
 @uniswap/v3-periphery/=lib/euler-price-oracle/lib/v3-periphery/
 @openzeppelin/contracts/=lib/euler-price-oracle/lib/openzeppelin-contracts/contracts/
 morpho-blue-irm/=lib/morpho-blue-irm/
+midnight/=lib/midnight/

@@ -22,12 +22,15 @@ additional_compiler_profiles = [
   { name = "morpho", evm_version = "paris", via_ir = true, optimizer_runs = 999999 },
   { name = "bundler", evm_version = "cancun", via_ir = true, optimizer_runs = 999999 },
   { name = "irm", evm_version = "paris", via_ir = false, optimizer_runs = 999999 },
+  # The settings of the Midnight release. Its code needs a chain with the Osaka rules (the CLZ opcode).
+  { name = "midnight", evm_version = "osaka", via_ir = true, optimizer_runs = 466 },
   { name = "euler", evm_version = "paris", via_ir = false, optimizer_runs = 100000 },
 ]
 compilation_restrictions = [
   { paths = "lib/morpho-blue/src/Morpho.sol", via_ir = true, evm_version = "paris" },
   { paths = "lib/morpho-blue-irm/src/AdaptiveCurveIrm.sol", evm_version = "paris", optimizer_runs = 999999 },
   { paths = "lib/bundler3/src/**", via_ir = true, evm_version = "cancun" },
+  { paths = "lib/midnight/src/**", via_ir = true, evm_version = "osaka", optimizer_runs = 466 },
   { paths = "lib/euler-price-oracle/src/adapter/uniswap/UniswapV3Oracle.sol", version = "=0.8.23", evm_version = "paris", optimizer_runs = 100000 },
 ]
 

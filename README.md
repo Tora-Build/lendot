@@ -1,4 +1,4 @@
-# Islet
+# Lendot
 
 Isolated lending markets for any EVM chain that has a Uniswap V3 type pool. It joins audited contracts that are not changed:
 
@@ -142,6 +142,7 @@ The numbers are the step numbers of [docs/deploy.md](docs/deploy.md), which has 
 - [Risks](docs/risks.md)
 - [Add a chain](docs/new-chain.md)
 - [Deployment](docs/deploy.md)
+- [P2P loans](docs/p2p.md): optional, for chains with the Osaka rules
 - [Operations](docs/operations.md): fee, bot, and what to do in a problem
 - [Security](SECURITY.md)
 

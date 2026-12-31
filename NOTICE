@@ -1,4 +1,4 @@
-Islet
+Lendot
 License of this repository: GPL-2.0-or-later (see LICENSE), except the parts named below.
 
 This project is not affiliated with, or endorsed by, any project named here.
@@ -32,6 +32,12 @@ Deployed code
                          morpho-blue (GPL-2.0-or-later parts) and the solmate ERC20
                          type (AGPL-3.0-only).
                          https://github.com/morpho-org/bundler3
+
+  Midnight (optional)    lib/midnight                Business Source License 1.1 (src/Midnight.sol),
+  SetterRatifier, Log                                GPL-2.0-or-later from 2030-05-01 at the latest.
+                         Other files: as each file says.
+                         Files: LICENSE, LICENSE-SECONDARY
+                         https://github.com/morpho-org/midnight
 
   OpenZeppelin Contracts lib/euler-price-oracle/lib/openzeppelin-contracts    MIT
                          Used by src/Liquidator.sol.

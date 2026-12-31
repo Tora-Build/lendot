@@ -2,7 +2,18 @@
 pragma solidity ^0.8.28;
 
 interface ICreateX {
+    /// @dev Coins to send to the constructor and to the first call.
+    struct Values {
+        uint256 constructorAmount;
+        uint256 initCallAmount;
+    }
+
     function deployCreate2(bytes32 salt, bytes memory initCode) external payable returns (address newContract);
+    /// @dev Deploys, and calls the new contract with `data` in the same transaction. CreateX is the caller.
+    function deployCreate2AndInit(bytes32 salt, bytes memory initCode, bytes memory data, Values memory values)
+        external
+        payable
+        returns (address newContract);
 }
 
 interface IWrappedNative {
