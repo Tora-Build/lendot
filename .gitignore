@@ -1,0 +1,12 @@
+out/
+cache/
+broadcast/
+node_modules/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+keystore/
+reports/tmp/
+.DS_Store
