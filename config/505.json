@@ -1,0 +1,68 @@
+{
+  "chain": {
+    "id": 505,
+    "name": "DotOne",
+    "nativeCurrency": { "name": "DOTO", "symbol": "DOTO", "decimals": 18 },
+    "rpcUrl": "https://rpc.dotone.online",
+    "explorer": { "name": "DotScan", "url": "https://dotscan.one" }
+  },
+  "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+  "createX": "0xba5Ed099633D3B313e4D5F7bdc1305d3c28ba5Ed",
+  "tokens": {
+    "base": {
+      "address": "0x044b2ED77214aeA517e811f5c80980511F8ff326",
+      "symbol": "WDOTO",
+      "decimals": 18,
+      "wrapsNative": true
+    },
+    "quote": {
+      "address": "0x218Ccd2ad2450bcA719235b8fED2dBA39540CB30",
+      "symbol": "USDT",
+      "decimals": 18,
+      "wrapsNative": false,
+      "issuer": {
+        "owner": "owner()",
+        "paused": "paused()",
+        "blocked": "isBlocked(address)",
+        "implementation": "0xE11c250AD15B2fF82C06fcA9b6493680C6eF95e4"
+      }
+    }
+  },
+  "dex": {
+    "v3Factory": "0x97Dbc1528EBa37d8c35ae54Bd21F2C9Fe08d6e5E",
+    "swapRouter": "0x9d34Fe7BE11A8aa53B9a305Cf8450011Fe7be3bC",
+    "positionManager": "0x352ca10c009FfCaB092d5916A58564dE0b949F57",
+    "pool": "0xb33aB49a8C0B1B22a6ADc8DB50595de3221C2a5c",
+    "poolFee": 3000,
+    "mainLp": "0x01C20bA2c71d9934B4441cBA0D3fb5F3f40E6695"
+  },
+  "market": {
+    "lltv": "700000000000000000",
+    "fee": "100000000000000000",
+    "deadSupply": { "quote": "1000000000000000", "base": "1000000000000000" },
+    "openingLoan": { "quote": "100000000000000", "base": "100000000000000" }
+  },
+  "oracle": {
+    "twapWindow": 3600,
+    "cardinality": 3601,
+    "cardinalityBatch": 500
+  },
+  "safe": {
+    "factory": "0x4b7aabC4a5B8DD887486BD453cAF19de30d82ac5",
+    "singletonL2": "0xB7C7e1F13EeF2B1CF10A4d1Ded21C993AF92479b",
+    "singleton": "0x38EC914904d068cD080d7d4A4c7516F844569F80",
+    "fallbackHandler": "0xa23ACdA20859c72ef85c72BE98A4ea8A8cbBD467"
+  },
+  "codeHash": {
+    "v3Factory": "0x93fbea9b1a4b48357cdddd3ab670f8cb5f0953995d265bf373555b3afe5a9953",
+    "pool": "0xf7675b05e6cf5b18484e265f58a7998148e89d7caa76d03974a75ad8f89a268c",
+    "createX": "0xbd8a7ea8cfca7b4e5f5041d7d4b17bc317c5ce42cfbc42066a00cf26b43eb53f",
+    "base": "0x3112c34dfc1c52945fe9305545d43634a6e02a72fe7fd19a200de555b2afc9e3",
+    "safeSingletonL2": "0x180193227186ccb85316c94db1f0d156ed932b14712cfaac78901899178572dc",
+    "safeSingleton": "0xdda019cbd7c867a533a2a86e5c53434fdc50b13122b5a5ddb4a8df61b31c20f2"
+  },
+  "rehearsal": {
+    "quoteHolder": "0x01C20bA2c71d9934B4441cBA0D3fb5F3f40E6695",
+    "fullRange": { "base": "130000000000000000000000", "quote": "5000000000000000000000" }
+  }
+}

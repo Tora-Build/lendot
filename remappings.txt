@@ -1,0 +1,8 @@
+forge-std/=lib/forge-std/src/
+morpho-blue/=lib/morpho-blue/
+bundler3/=lib/bundler3/
+euler-price-oracle/=lib/euler-price-oracle/src/
+@uniswap/v3-core/=lib/euler-price-oracle/lib/v3-core/
+@uniswap/v3-periphery/=lib/euler-price-oracle/lib/v3-periphery/
+@openzeppelin/contracts/=lib/euler-price-oracle/lib/openzeppelin-contracts/contracts/
+morpho-blue-irm/=lib/morpho-blue-irm/
