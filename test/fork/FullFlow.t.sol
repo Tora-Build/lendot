@@ -66,8 +66,8 @@ contract FullFlowTest is ForkBase {
         vm.prank(liquidator);
         (uint256 seized, uint256 repaid) = morpho.liquidate(m[i], borrower, 0, shares / 50, "");
         assertEq(IERC20(m[i].collateralToken).balanceOf(liquidator), seized, "seized");
-        // The bonus at 70% LLTV is 1 / (1 - 0.3 x 0.3) - 1, about 9.9%.
-        assertApproxEqRel(seized * price / 1e36, repaid * 100 / 91, 1e12, "bonus");
+        // The bonus at 62.5% LLTV is 1 / (1 - 0.3 x 0.375) - 1, about 12.7%.
+        assertApproxEqRel(seized * price / 1e36, repaid * 10000 / 8875, 1e12, "bonus");
 
         shares = _position(i, borrower).borrowShares;
         (,, uint256 profit) = bot.liquidate(m[i], borrower, 0, shares, c.poolFee, 1);

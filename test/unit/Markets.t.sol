@@ -17,7 +17,7 @@ abstract contract MarketTest is LendingBase {
     MarketParams internal m;
     /// @dev Direction of the pool tick when the collateral loses value.
     int24 internal down;
-    uint256 internal constant LIF = uint256(1e36) / 0.91e18;
+    uint256 internal constant LIF = uint256(1e36) / 0.8875e18;
 
     uint256 internal supplied;
     uint256 internal collateral;
@@ -118,7 +118,7 @@ abstract contract MarketTest is LendingBase {
         assertEq(_market().totalSupplyAssets, supplyBefore);
     }
 
-    /// The collateral loses 70%, more than an LLTV of 70% can cover. The lenders take the loss at once.
+    /// The collateral loses 70%, more than an LLTV of 62.5% can cover. The lenders take the loss at once.
     function test_badDebt() public {
         _borrow(m, borrower, _maxBorrow(m, collateral));
         _moveCollateralPrice(down * 12_040);

@@ -20,7 +20,7 @@ contract FixedPrice {
 contract P2pTest is Test {
     address constant LENDER = address(0x1E0D);
     address constant BORROWER = address(0xB0B);
-    uint256 constant LLTV = 0.7e18;
+    uint256 constant LLTV = 0.625e18;
 
     IMidnight midnight;
     ISetterRatifier ratifier;

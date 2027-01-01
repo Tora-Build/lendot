@@ -75,7 +75,7 @@ contract ScenariosTest is LendingBase {
 
     /// A small full-range position gives the price a cost at every tick. The attacker has `budget` QUOTE.
     function test_manipulation_fullRangePosition() public {
-        console.log("full-range value (QUOTE) | budget (QUOTE) | tick reached | seconds to break 70%, 1 h window");
+        console.log("full-range value (QUOTE) | budget (QUOTE) | tick reached | seconds to break 62.5%, 1 h window");
         uint256[4] memory values = [uint256(0), 5000, 50_000, 500_000];
         uint256 last;
         for (uint256 i; i < 4; ++i) {
@@ -84,7 +84,7 @@ contract ScenariosTest is LendingBase {
             _deployMarkets(WINDOW, LLTV);
             if (values[i] > 0) _addFullRange(values[i] * 1e18);
             actor.swap(pool, false, 40_000_000e18, TickMath.MAX_SQRT_RATIO - 1);
-            uint256 t = _wait(marketA, 7000, _priceAt(start));
+            uint256 t = _wait(marketA, 6250, _priceAt(start));
             console.log(values[i], uint256(40_000_000), vm.toString(_tick(pool)), t);
             vm.revertToState(id);
             assertGt(t, last);
@@ -121,7 +121,7 @@ contract ScenariosTest is LendingBase {
         console.log("market | loan to value % | first second, value for 100 repaid | all collateral, percent repaid");
         _pool(10_000);
         _deployMarkets(WINDOW, LLTV);
-        uint256[4] memory ltvs = [uint256(68), 45, 26, 10];
+        uint256[4] memory ltvs = [uint256(60), 45, 26, 10];
         for (uint256 i; i < 8; ++i) {
             uint256 id = vm.snapshotState();
             bool useA = i < 4;
@@ -133,7 +133,7 @@ contract ScenariosTest is LendingBase {
                 string.concat(vm.toString(r.first), " s, ", vm.toString(r.value)),
                 string.concat(vm.toString(r.all), " s, ", vm.toString(r.repaidPercent))
             );
-            assertGt(r.value, 109, "more than the normal bonus");
+            assertGt(r.value, 112, "more than the normal bonus");
             assertLt(r.first, 90, "a low loan to value gives less than 90 seconds");
             assertLt(r.all, 120);
         }
@@ -300,10 +300,10 @@ contract ScenariosTest is LendingBase {
     }
 
     function _depths(uint256 bps) private {
+        _depth(bps, LLTV, true);
+        _depth(bps, LLTV, false);
         _depth(bps, 0.7e18, true);
         _depth(bps, 0.7e18, false);
-        _depth(bps, 0.625e18, true);
-        _depth(bps, 0.625e18, false);
     }
 
     function _depth(uint256 bps, uint256 lltv, bool sellBase) private {

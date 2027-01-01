@@ -16,7 +16,7 @@ abstract contract LendingBase is LocalDex {
 
     uint32 internal constant WINDOW = 3600;
     uint16 internal constant CARDINALITY = 3601;
-    uint256 internal constant LLTV = 0.7e18;
+    uint256 internal constant LLTV = 0.625e18;
     uint256 internal constant FEE = 0.1e18;
     uint256 internal constant WAD = 1e18;
 

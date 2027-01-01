@@ -42,7 +42,7 @@ This table is for a loan at its limit, a 60 minute window and a price that drops
 - While the average is still high, anyone can buy the fallen token and borrow against the old price. This starts at a drop larger than `1 - LLTV` inside one window. Bad debt starts at almost the same point.
 - A slow fall is not a problem, whatever its size. Loans are liquidated on the way down.
 - The second market has the same risk in the other direction.
-- The liquidation bonus follows from the LLTV: `min(1.15, 1 / (1 - 0.3 x (1 - LLTV)))`. At 70% it is 9.9%, at 38.5% it is 15%.
+- The liquidation bonus follows from the LLTV: `min(1.15, 1 / (1 - 0.3 x (1 - LLTV)))`. At 62.5% it is 12.7%, at 38.5% it is 15%.
 - The Morpho owner can enable any value below 100%.
 
 ## Window: 60 minutes

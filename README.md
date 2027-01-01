@@ -8,10 +8,20 @@ Isolated lending markets for any EVM chain that has a Uniswap V3 type pool. It j
 
 It is for a chain that has a DEX, but no lending market and no price feed yet. One configuration file describes the chain and a pair of tokens. The scripts then launch two markets: lend the quote token against the base token, and the other direction.
 
-> [!WARNING]
-> Audited parts do not make an audited system. The combination, the new contracts and the parameters have **no external audit**. Read the [risks](docs/risks.md) first.
+The core contracts are the **original bytes of Morpho**, and everybody can [prove it with one command](#bytecode-proof).
 
-This project is independent. It is not affiliated with or endorsed by Morpho, Euler, Uniswap or Safe.
+## Audits
+
+These reports cover the code that holds the money, sets the rate, reads the price and joins the steps of a transaction:
+
+| Code | Reports |
+| --- | --- |
+| Morpho Blue | [OpenZeppelin](https://github.com/morpho-org/morpho-blue/blob/main/audits/2023-10-13-morpho-blue-and-speed-jump-irm-open-zeppelin.pdf), [Cantina review](https://github.com/morpho-org/morpho-blue/blob/main/audits/2023-11-13-morpho-blue-cantina-managed-review.pdf), [Cantina competition](https://github.com/morpho-org/morpho-blue/blob/main/audits/2024-01-05-morpho-blue-cantina-competition.pdf), [formal verification with Certora](https://github.com/morpho-org/morpho-blue/tree/main/certora) |
+| AdaptiveCurveIrm | [OpenZeppelin](https://github.com/morpho-org/morpho-blue-irm/blob/v1.0.0/audits/2023-09-27-morpho-blue-and-speed-jump-irm-open-zeppelin.pdf), [Cantina](https://github.com/morpho-org/morpho-blue-irm/blob/v1.0.0/audits/2023-11-14-morpho-blue-irm-cantina-managed-review-draft.pdf) |
+| Bundler3, GeneralAdapter1 | [Spearbit](https://github.com/morpho-org/bundler3/blob/main/audits/2025-01-02-bundler3-spearbit.pdf), [Spearbit, update](https://github.com/morpho-org/bundler3/blob/main/audits/2025-02-17-bundler3-update-spearbit.pdf), [OpenZeppelin](https://github.com/morpho-org/bundler3/blob/main/audits/2025-02-18-bundler3-with-update-open-zeppelin.pdf) |
+| UniswapV3Oracle | [OpenZeppelin, ChainSecurity, Omniscia, yAudit and others](https://github.com/euler-xyz/euler-price-oracle/tree/63f20a44d2b2c15d186101850ed62d5a6215e4a9/audits) |
+
+Two small contracts are ours: the price adapter, which only passes on the price, and the liquidator, which holds no user funds. See [what is audited and what is new](#what-is-audited-and-what-is-new).
 
 ## Deployments
 
@@ -20,16 +30,6 @@ This project is independent. It is not affiliated with or endorsed by Morpho, Eu
 | DotOne Smart Chain | 505 | WDOTO / USDT | Planned, not deployed | [docs/deployments/dotone.md](docs/deployments/dotone.md) |
 
 Anyone can use this code on another chain: [docs/new-chain.md](docs/new-chain.md).
-
-## Risks first
-
-1. **The price comes from one DEX pool.** Someone with enough money can hold a false price and take money from lenders. **Safe borrowers are hit too:** they can lose all collateral, also with a small loan.
-2. **The owners of the pool liquidity have power over the markets.** If they remove it, the price is easy to move and liquidators cannot sell.
-3. **A sudden fall larger than about `1 - LLTV` leaves bad debt**, and lenders pay for it.
-4. **There is no pause and no supply cap.** Nobody can stop a market.
-5. **A token issuer** who can pause the token or block accounts can lock the money in Morpho.
-
-If your chain has a good price feed for the pair, use that instead of a pool price.
 
 ## How it works
 
@@ -149,7 +149,7 @@ The numbers are the step numbers of [docs/deploy.md](docs/deploy.md), which has 
 
 - [Architecture](docs/architecture.md): contracts, powers, price path, deployment record
 - [Parameters](docs/parameters.md): how to choose each value
-- [Risks](docs/risks.md)
+- [Risks](docs/risks.md): pool price, crashes, token issuers and more. Read it before you launch or use a market
 - [Add a chain](docs/new-chain.md)
 - [Deployment](docs/deploy.md)
 - [P2P loans](docs/p2p.md): optional, for chains with the Osaka rules

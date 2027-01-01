@@ -144,9 +144,9 @@ abstract contract LiquidatorMarketTest is LiquidatorBase {
         assertGe(repaid, debtBefore);
         assertEq(_position(m).borrowShares, 0);
         assertEq(_position(m).collateral, collateral - seized);
-        // The bonus is about 9.9%. The pool fee and the price impact take a small part.
-        assertGt(profit, repaid * 7 / 100);
-        assertLt(profit, repaid * 99 / 1000);
+        // The bonus is about 12.7%. The pool fee and the price impact take a small part.
+        assertGt(profit, repaid * 9 / 100);
+        assertLt(profit, repaid * 127 / 1000);
         assertEq(_balanceOf(m.loanToken, recipient), profit);
         assertEq(_balanceOf(m.loanToken, liquidator), 0);
         assertEq(_balanceOf(m.collateralToken, recipient), 0);
@@ -356,7 +356,7 @@ contract LiquidatorSpecialTest is LiquidatorBase {
         vm.startPrank(borrower);
         evil.approve(address(morpho), 1000e18);
         morpho.supplyCollateral(m, 1000e18, borrower, "");
-        morpho.borrow(m, 700e18, 0, borrower, borrower);
+        morpho.borrow(m, 625e18, 0, borrower, borrower);
         vm.stopPrank();
         oracle.setPrice(0.9e36);
 

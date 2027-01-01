@@ -112,7 +112,7 @@ Creation code of the audited contracts is stored in `script/lib/audited/`, with 
   "bundler3": "0x0000000000000000000000000000000000000000",
   "generalAdapter1": "0x0000000000000000000000000000000000000000",
   "markets": [
-    { "id": "0x...", "loanToken": "0x...", "collateralToken": "0x...", "oracle": "0x...", "irm": "0x...", "lltv": "700000000000000000" }
+    { "id": "0x...", "loanToken": "0x...", "collateralToken": "0x...", "oracle": "0x...", "irm": "0x...", "lltv": "625000000000000000" }
   ]
 }
 ```
