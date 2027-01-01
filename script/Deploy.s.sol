@@ -81,10 +81,18 @@ contract Deploy is LaunchScript {
         // transaction, so its block is early enough. When Morpho is older than this run, only the file knows it.
         uint256 deployBlock = existed ? 0 : vm.getBlockNumber();
         address liquidator;
+        string memory p2p;
         if (vm.exists(path)) {
             string memory old = vm.readFile(path);
             if (vm.keyExistsJson(old, ".deployBlock")) deployBlock = vm.parseJsonUint(old, ".deployBlock");
             if (vm.keyExistsJson(old, ".liquidator")) liquidator = vm.parseJsonAddress(old, ".liquidator");
+            if (vm.keyExistsJson(old, ".p2p")) {
+                p2p = vm.serializeUint("p2p", "block", vm.parseJsonUint(old, ".p2p.block"));
+                p2p = vm.serializeString("p2p", "liquidationCursor", vm.parseJsonString(old, ".p2p.liquidationCursor"));
+                p2p = vm.serializeAddress("p2p", "log", vm.parseJsonAddress(old, ".p2p.log"));
+                p2p = vm.serializeAddress("p2p", "midnight", vm.parseJsonAddress(old, ".p2p.midnight"));
+                p2p = vm.serializeAddress("p2p", "ratifier", vm.parseJsonAddress(old, ".p2p.ratifier"));
+            }
         }
         if (deployBlock == 0) console.log("WARNING: the deploy block is not known. See docs/operations.md.");
         string memory k = "deployment";
@@ -100,7 +108,10 @@ contract Deploy is LaunchScript {
         MarketParams[2] memory m = markets(c, d);
         string[] memory list = new string[](2);
         (list[0], list[1]) = (_marketJson(m[0]), _marketJson(m[1]));
-        vm.writeJson(vm.serializeString(k, "markets", list), path);
+        string memory all = vm.serializeString(k, "markets", list);
+        // A run after DeployP2p, for example to add Bundler3, keeps the P2P contracts in the record.
+        if (bytes(p2p).length > 0) all = vm.serializeString(k, "p2p", p2p);
+        vm.writeJson(all, path);
         console.log("Addresses written to", path);
     }
 

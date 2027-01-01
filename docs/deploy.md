@@ -135,7 +135,7 @@ forge script script/WritePool.s.sol --rpc-url "$RPC_URL" --account deployer --sl
 forge script script/Deploy.s.sol --rpc-url "$RPC_URL" --account deployer --slow --legacy --broadcast
 ```
 
-Set `DEPLOY_BUNDLER=true` in `.env` only if an app needs Bundler3. It needs a token that wraps the native coin. Its Permit2 functions work only on a chain with Permit2.
+Set `DEPLOY_BUNDLER=true` in `.env` only if an app needs Bundler3. It needs a token that wraps the native coin. Its Permit2 functions work only on a chain with Permit2. You can also add it later: run `Deploy.s.sol` again with this setting. The script skips what exists, and keeps the P2P contracts in the record.
 
 **After:** `deployments/<chain id>.json` has all addresses, both market ids and the deploy block for bots. Compare them with the simulation. Commit this file.
 
