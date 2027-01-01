@@ -4,8 +4,9 @@ pragma solidity ^0.8.19;
 import {LocalDex} from "../base/LocalDex.sol";
 import {AuditedCode} from "../../script/lib/AuditedCode.sol";
 
-/// @notice The code that we deploy is the audited code. The only differences allowed are the metadata tail (a hash
-/// of comments and paths) and the immutables, and each immutable must have the value that we expect on both sides.
+/// @notice The code that we deploy is the audited code. For the contracts of Morpho every byte must be equal, except
+/// the immutables, and each immutable must have the value that we expect on both sides. For the Euler oracle the
+/// metadata at the end (a hash of comments and paths) may differ too.
 contract AuditedCodeTest is LocalDex {
     address constant MORPHO_ETHEREUM = 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb;
 
@@ -14,7 +15,7 @@ contract AuditedCodeTest is LocalDex {
         address morpho = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) - 1);
         bytes memory theirs = _fixture("morpho-ethereum.runtime.hex");
         _zero(ours, theirs, _domain(block.chainid, morpho), _domain(1, MORPHO_ETHEREUM));
-        _assertSame(ours, theirs);
+        assertEq(keccak256(ours), keccak256(theirs), "every byte");
     }
 
     function test_irmEqualsEthereum() public {
@@ -22,7 +23,7 @@ contract AuditedCodeTest is LocalDex {
         bytes memory ours = _create(AuditedCode.adaptiveCurveIrm(), abi.encode(morpho)).code;
         bytes memory theirs = _fixture("adaptive-curve-irm-ethereum.runtime.hex");
         _zero(ours, theirs, _word(morpho), _word(MORPHO_ETHEREUM));
-        _assertSame(ours, theirs);
+        assertEq(keccak256(ours), keccak256(theirs), "every byte");
     }
 
     /// Euler publishes the runtime code in its repository, with zeros for the immutables.
@@ -63,7 +64,7 @@ contract AuditedCodeTest is LocalDex {
     function test_bundler3EqualsEthereum() public {
         bytes memory ours = _create(AuditedCode.bundler3(), "").code;
         bytes memory theirs = _fixture("bundler3-ethereum.runtime.hex");
-        _assertSame(ours, theirs);
+        assertEq(keccak256(ours), keccak256(theirs), "every byte");
     }
 
     function test_generalAdapter1EqualsBase() public {
@@ -75,7 +76,7 @@ contract AuditedCodeTest is LocalDex {
         _zero(ours, theirs, _word(bundler), _word(0x6BFd8137e702540E7A42B74178A4a49Ba43920C4));
         _zero(ours, theirs, _word(morpho), _word(MORPHO_ETHEREUM));
         _zero(ours, theirs, _word(wrapped), _word(0x4200000000000000000000000000000000000006));
-        _assertSame(ours, theirs);
+        assertEq(keccak256(ours), keccak256(theirs), "every byte");
     }
 
     /// The comparison must fail when one byte of logic changes.

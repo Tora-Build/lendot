@@ -215,7 +215,7 @@ These add to the general [launch plan](../deploy.md).
 - **Full-range position.** Add about 50,000 USDT of value. At a price of 0.0383 this is 25,000 USDT and about 652,000 WDOTO. Calculate it again on the day. In this pool WDOTO is `token0`, and the widest ticks are -887220 and 887220.
 - **Health check.** It must end with `FAIL, WARN 0 1`. The one expected warning is that the main liquidity provider owns more than half of the active liquidity.
 - **Bundler3.** Permit2 is not on this chain, so the Permit2 functions of GeneralAdapter1 do not work.
-- **Explorer.** Blockscout: `--verifier blockscout --verifier-url https://dotscan.one/api/`. This was not tested on the live chain.
+- **Explorer.** [DotScan](https://dotscan.one) is a Blockscout. It has the compilers that we need (0.8.19, 0.8.23 and 0.8.28) and takes the original source files. For our own contracts: `--verifier blockscout --verifier-url https://dotscan.one/api/`. Sending a source was not tested yet. Sourcify does not know this chain.
 - **On the day of the launch,** compare the pool with [v3-pool.json](../../test/fixtures/505/v3-pool.json). If the main provider has removed liquidity, use the rows "90% removed" or "95% removed".
 
 ### Example

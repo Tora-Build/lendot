@@ -58,10 +58,10 @@ flowchart LR
 
 | Contract | Source and version | Reviews by others | Our proof |
 | --- | --- | --- | --- |
-| Morpho Blue | [morpho-org/morpho-blue](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90) `0190874` | [OpenZeppelin, Cantina and others](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90/audits), [formal verification](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90/certora) | Same bytecode as on Ethereum |
-| AdaptiveCurveIrm | [morpho-org/morpho-blue-irm](https://github.com/morpho-org/morpho-blue-irm/tree/v1.0.0) `v1.0.0` | [OpenZeppelin, Cantina](https://github.com/morpho-org/morpho-blue-irm/tree/v1.0.0/audits), under its older name SpeedJumpIrm | Same bytecode as on Ethereum |
-| UniswapV3Oracle | [euler-xyz/euler-price-oracle](https://github.com/euler-xyz/euler-price-oracle/tree/63f20a44d2b2c15d186101850ed62d5a6215e4a9) `63f20a4` | [OpenZeppelin, ChainSecurity, Omniscia, Spearbit (draft) and others](https://github.com/euler-xyz/euler-price-oracle/tree/63f20a44d2b2c15d186101850ed62d5a6215e4a9/audits) | Same bytecode as the build in Euler's repository |
-| Bundler3 + GeneralAdapter1 (optional) | [morpho-org/bundler3](https://github.com/morpho-org/bundler3/tree/b4014349e3527f44ceaab697b26e29f2b11457f3) `b401434` | [Spearbit, OpenZeppelin](https://github.com/morpho-org/bundler3/tree/b4014349e3527f44ceaab697b26e29f2b11457f3/audits) | Same bytecode as on Ethereum and Base |
+| Morpho Blue | [morpho-org/morpho-blue](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90) `0190874` | [OpenZeppelin, Cantina and others](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90/audits), [formal verification](https://github.com/morpho-org/morpho-blue/tree/019087435a57416792e0d6f074f65ca01c394a90/certora) | Original bytes from Ethereum |
+| AdaptiveCurveIrm | [morpho-org/morpho-blue-irm](https://github.com/morpho-org/morpho-blue-irm/tree/v1.0.0) `v1.0.0` | [OpenZeppelin, Cantina](https://github.com/morpho-org/morpho-blue-irm/tree/v1.0.0/audits), under its older name SpeedJumpIrm | Original bytes from Ethereum |
+| UniswapV3Oracle | [euler-xyz/euler-price-oracle](https://github.com/euler-xyz/euler-price-oracle/tree/63f20a44d2b2c15d186101850ed62d5a6215e4a9) `63f20a4` | [OpenZeppelin, ChainSecurity, Omniscia, Spearbit (draft) and others](https://github.com/euler-xyz/euler-price-oracle/tree/63f20a44d2b2c15d186101850ed62d5a6215e4a9/audits) | Same code as the build in Euler's repository, except the metadata |
+| Bundler3 + GeneralAdapter1 (optional) | [morpho-org/bundler3](https://github.com/morpho-org/bundler3/tree/b4014349e3527f44ceaab697b26e29f2b11457f3) `b401434` | [Spearbit, OpenZeppelin](https://github.com/morpho-org/bundler3/tree/b4014349e3527f44ceaab697b26e29f2b11457f3/audits) | Every byte as on Ethereum and Base |
 | Safe, the multisig (already on the chain) | [safe-global/safe-smart-account](https://github.com/safe-global/safe-smart-account) | [Audits in the Safe repository](https://github.com/safe-global/safe-smart-account/tree/main/docs) | The scripts compare its code with the hash in the configuration |
 | **MorphoTwapOracle** | [src/MorphoTwapOracle.sol](src/MorphoTwapOracle.sol) | **None. New code**, about 15 lines of logic | Tests only |
 | **Liquidator** | [src/Liquidator.sol](src/Liquidator.sol), based on Morpho's `LiquidationSnippets` | **None. New code.** Holds no user funds | Tests only |
@@ -72,20 +72,30 @@ An audit covers one version of the code and gives no guarantee. We did not check
 
 ### Bytecode proof
 
-"Same bytecode" means: the runtime code is equal byte for byte, except the metadata at the end (a hash of comments and file paths) and the immutable values, which the tests check one by one. Check it yourself, offline, after `forge build`:
+The scripts deploy **the original bytes**. For Morpho Blue and AdaptiveCurveIrm these are the bytes that Morpho itself sent to Ethereum. So the code on a new chain is equal to the original, byte for byte. Only the values that are set at deployment are different, such as the address of Morpho in the interest model.
+
+**After a launch,** anybody can check it. This needs only Python 3, no build and no key:
 
 ```sh
-python3 script/compare-bytecode.py out/Morpho.sol/Morpho.json test/fixtures/morpho-ethereum.runtime.hex
-python3 script/compare-bytecode.py out/AdaptiveCurveIrm.sol/AdaptiveCurveIrm.json test/fixtures/adaptive-curve-irm-ethereum.runtime.hex
+python3 script/check-original.py 505
+```
+
+It reads the code from both chains, compares every byte, and prints each value that was set at deployment. `RPC_URL`, `ETH_RPC_URL` and `BASE_RPC_URL` change the RPCs.
+
+| Contract | Original |
+| --- | --- |
+| Morpho Blue | [`0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb`](https://etherscan.io/address/0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb#code) on Ethereum |
+| AdaptiveCurveIrm | [`0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC`](https://etherscan.io/address/0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC#code) on Ethereum |
+| Bundler3 | [`0x6566194141eefa99Af43Bb5Aa71460Ca2Dc90245`](https://etherscan.io/address/0x6566194141eefa99Af43Bb5Aa71460Ca2Dc90245#code) on Ethereum |
+| GeneralAdapter1 | [`0xb98c948CFA24072e58935BC004a8A7b376AE746A`](https://basescan.org/address/0xb98c948CFA24072e58935BC004a8A7b376AE746A#code) on Base |
+
+**Before a launch,** the offline tests prove three things: the bytes in `script/lib/audited/` give the same code as the originals, the source in `lib/` builds that code, and the comparison sees a change of one byte.
+
+```sh
 forge test --match-path 'test/unit/{AuditedCode.t.sol,build/*}'
 ```
 
-To check that the fixtures are really the code on Ethereum, compare them with any Ethereum RPC:
-
-```sh
-[ "$(cast code 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb --rpc-url "$ETH_RPC_URL")" = "$(cat test/fixtures/morpho-ethereum.runtime.hex)" ] && echo same
-[ "$(cast code 0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC --rpc-url "$ETH_RPC_URL")" = "$(cat test/fixtures/adaptive-curve-irm-ethereum.runtime.hex)" ] && echo same
-```
+Our own build of Morpho Blue and AdaptiveCurveIrm differs from the original only in the metadata at the end. That is a hash of comments and settings, and it never runs. UniswapV3Oracle comes from our build: it is equal to the build that Euler publishes, except this metadata.
 
 ## Quick start
 

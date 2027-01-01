@@ -7,13 +7,13 @@ This page is the launch plan for a chain that has a file in `config/`. To add on
 | Before | Signers | Create the multisig and test it | Not needed |
 | 1 | Deployer | Raise the pool history to window + 1 slots | No, but it harms nothing |
 | 2 | Liquidity provider | Add a full-range position. Wait one window | Yes, remove the position |
-| 3 | Deployer | Deploy 5 contracts | No. Unused contracts harm nothing |
+| 3 | Deployer | Deploy 5 contracts, and prove their code | No. Unused contracts harm nothing |
 | 4 | Deployer | Configure Morpho and create both markets | Fee and recipient: yes. Markets, LLTV, interest model: no |
 | 5 | Deployer | **Give Morpho to the multisig** | **Only by the multisig** |
 | 6 | Nobody | Health check | Sends nothing |
 | 7 | Deployer | Deploy the liquidator, start a bot | No, but you can deploy a new one |
 
-Total for the deployer: about 30 transactions and about 88 million gas. Step 2 is not included. Read the notes of your chain too, for example [DotOne](deployments/dotone.md#launch-notes).
+Total for the deployer: about 30 to 36 transactions and about 92 million gas, with Bundler3 and the liquidator. Step 2 is not included. Read the notes of your chain too, for example [DotOne](deployments/dotone.md#launch-notes).
 
 ## Before you start
 
@@ -135,13 +135,19 @@ forge script script/WritePool.s.sol --rpc-url "$RPC_URL" --account deployer --sl
 forge script script/Deploy.s.sol --rpc-url "$RPC_URL" --account deployer --slow --legacy --broadcast
 ```
 
-Set `DEPLOY_BUNDLER=true` in `.env` only if an app needs Bundler3. It needs a token that wraps the native coin. Its Permit2 functions work only on a chain with Permit2. You can also add it later: run `Deploy.s.sol` again with this setting. The script skips what exists, and keeps the P2P contracts in the record.
+Set `DEPLOY_BUNDLER=true` in `.env` if an app puts several actions in one transaction. The Lendot app does this. Bundler3 needs a token that wraps the native coin. Its Permit2 functions work only on a chain with Permit2. You can also add it later: run `Deploy.s.sol` again with this setting. The script skips what exists, and keeps the P2P contracts in the record.
 
 **After:** `deployments/<chain id>.json` has all addresses, both market ids and the deploy block for bots. Compare them with the simulation. Commit this file.
 
 **If you stop here:** the deployer owns an empty Morpho. Nobody can create a market, because no interest model is enabled. The same deployer always gets the same Morpho, so a later run continues with it. For a completely new start, use a new deployer and move `deployments/<chain id>.json` away.
 
 > From here to the end of step 5 one single key owns Morpho. Do steps 3, 4 and 5 without a break.
+
+**Then prove the code.** It must end with `All Morpho contracts have the original code.`
+
+```sh
+python3 script/check-original.py "$CHAIN_ID"
+```
 
 ## Step 4. Configure
 
@@ -201,7 +207,15 @@ The script writes the address to `deployments/<chain id>.json`. Commit the file.
 
 ## Verify the source on the explorer
 
-This was not tested on a live chain. Example for one price adapter on a Blockscout explorer, with the addresses from `deployments/<chain id>.json`:
+Then everybody can read the code on the page of each contract. This needs no key. It was not tested on a live chain yet.
+
+**The contracts of Morpho.** This sends the original source files to a Blockscout explorer. These files give exactly the bytes in `script/lib/audited/`. Without `--send` it only shows what it would do.
+
+```sh
+python3 script/verify-source.py "$CHAIN_ID" --send
+```
+
+**Our own contracts.** Example for one price adapter, with the addresses from `deployments/<chain id>.json`. Do the same for the other adapter and for `src/Liquidator.sol:Liquidator`.
 
 ```text
 forge verify-contract ADAPTER src/MorphoTwapOracle.sol:MorphoTwapOracle \

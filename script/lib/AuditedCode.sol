@@ -7,16 +7,19 @@ import {Vm} from "forge-std/Vm.sol";
 /// @notice Gives the creation code of the audited contracts, for scripts and tests.
 /// @dev The code is in script/lib/audited/ and each getter checks its pinned hash. So a script does not depend on
 /// the build folder, and wrong code reverts before a transaction is made.
-/// Tests in test/unit/build/ prove that this repository builds exactly this code from lib/.
+/// Morpho and AdaptiveCurveIrm are the bytes that Morpho itself sent to Ethereum, without the constructor argument.
+/// Sourcify has them, as an exact match: https://sourcify.dev/server/v2/contract/1/<address>?fields=creationBytecode
+/// Tests in test/unit/build/ prove that the source in lib/ builds this code. For Morpho and AdaptiveCurveIrm that is
+/// all code that runs. Only the metadata at the end (a hash of comments and settings) is different in our build.
 /// test/unit/AuditedCode.t.sol proves that the deployed code is equal to the code on Ethereum and Base, or to
 /// the code that the project published.
 /// The code has no constructor arguments. Add them with `bytes.concat(code, abi.encode(...))`.
 library AuditedCode {
     Vm private constant VM = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
-    bytes32 internal constant MORPHO_HASH = 0xdcb9e02b20ae51a00b431973f1d683fdbcb9d4bc2fa7af31ba291a53960420f0;
+    bytes32 internal constant MORPHO_HASH = 0x95df1639fba24d9a5c23b5d24693cdbf2126144b499e1d594bee7a22740eb855;
     bytes32 internal constant ADAPTIVE_CURVE_IRM_HASH =
-        0x2cf8bdde7b7e21d446e25f763d28b019a2cbf0dab17e2456b4e0b44433464d1f;
+        0x03b9b3be78746d2918e6c6c7c398b4704a085c656cbe8843018c00d962718f9c;
     bytes32 internal constant UNISWAP_V3_ORACLE_HASH =
         0x816d5031b16fee6bd2d0e899718e7cd84acb5eea4f7f56a6fc653bdd272cb55f;
     bytes32 internal constant BUNDLER3_HASH = 0xc991bab32be0493b3d7e80c33656b6bf10e0c5745f5f3101c50f775d143e06ed;

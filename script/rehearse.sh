@@ -194,6 +194,8 @@ rpc evm_increaseTime "$WINDOW"
 rpc evm_mine
 
 run Deploy.s.sol
+# Reads the originals from Ethereum and Base. Every byte must be equal.
+RECORD=$RECORD RPC_URL=$LOCAL python3 script/check-original.py "$CHAIN_ID"
 must_fail HealthCheck.s.sol Unhealthy
 must_fail "Configure.s.sol --tc Handover" NotConfigured
 run "Configure.s.sol --tc Configure"
