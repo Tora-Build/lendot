@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      fork_block:
+        description: Block for the fork tests. Empty means the fixed block of the tests, and the latest block for the rehearsal.
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  FOUNDRY_VERSION: v1.9.0
+  FOUNDRY_DISABLE_NIGHTLY_WARNING: "1"
+
+jobs:
+  contracts:
+    name: Contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the pinned libraries
+        run: &libraries |
+          git submodule update --init --depth 1
+          git -C lib/bundler3 submodule update --init --depth 1 lib/morpho-blue lib/openzeppelin-contracts lib/permit2
+          git -C lib/bundler3/lib/permit2 submodule update --init --depth 1 lib/solmate
+          git -C lib/euler-price-oracle submodule update --init --depth 1 lib/openzeppelin-contracts lib/solady lib/v3-core lib/v3-periphery
+          git -C lib/morpho-blue-irm submodule update --init --depth 1 lib/morpho-blue
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+          cache: false
+      - name: Format
+        run: forge fmt --check src test script
+      - name: Build
+        run: forge build
+      - name: Offline tests
+        run: forge test --no-match-path 'test/fork/*'
+      - name: Bytecode proof
+        run: |
+          python3 script/compare-bytecode.py out/Morpho.sol/Morpho.json test/fixtures/morpho-ethereum.runtime.hex
+          python3 script/compare-bytecode.py out/AdaptiveCurveIrm.sol/AdaptiveCurveIrm.json test/fixtures/adaptive-curve-irm-ethereum.runtime.hex
+          forge test --match-path 'test/unit/{AuditedCode.t.sol,build/*}'
+
+  secrets:
+    name: No secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: No key files or .env files
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)|\.(key|pem)$|(^|/)keystore/' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$bad" ]; then
+            echo "Remove these files from git:"
+            echo "$bad"
+            exit 1
+          fi
+      - name: Scan the full history
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --verbose .
+
+  # Needs the network and a recent block, so it runs only by hand: Actions > CI > Run workflow.
+  fork:
+    name: Fork tests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # The fork tests use chain 505. Set the repository variable FORK_RPC_URL to use another RPC. Do not put a key in it: it is not a secret.
+      FORK_RPC_URL: ${{ vars.FORK_RPC_URL || 'https://rpc.dotone.online' }}
+      FORK_BLOCK_INPUT: ${{ inputs.fork_block }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the pinned libraries
+        run: *libraries
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+          cache: false
+      - name: Check the block
+        run: |
+          case $FORK_BLOCK_INPUT in *[!0-9]*) echo "Not a block number"; exit 1 ;; esac
+          if [ -n "$FORK_BLOCK_INPUT" ]; then echo "FORK_BLOCK=$FORK_BLOCK_INPUT" >> "$GITHUB_ENV"; fi
+      - run: forge build
+      - name: Contract fork tests
+        run: forge test --match-path 'test/fork/*' -j 1
+      - name: Launch rehearsal on a local fork
+        # It ends with an error when the real deployment is in the repository. Then there is nothing to rehearse.
+        if: hashFiles('deployments/505.json') == ''
+        run: RPC_URL="$FORK_RPC_URL" script/rehearse.sh
